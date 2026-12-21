@@ -1,0 +1,324 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
+import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
+
+export type BlenderModelExt = 'glb' | 'gltf' | 'obj' | 'stl';
+
+export interface StoredBlenderModel {
+  id: string;
+  name: string;
+  ext: BlenderModelExt;
+  buffer: ArrayBuffer;
+  savedAt: number;
+}
+
+export interface ParsedBlenderModelResult {
+  group: THREE.Group;
+  triangles: number;
+  dims: { w: number; h: number; d: number };
+}
+
+export const MAX_BLENDER_BYTES = 25 * 1024 * 1024; // 25 MB safety limit
+const ALLOWED_EXTS = new Set<BlenderModelExt>(['glb', 'gltf', 'obj', 'stl']);
+
+const DB_NAME = 'sraonex_blender_models_v1';
+const DB_VERSION = 1;
+const STORE_NAME = 'models';
+
+const memoryCache = new Map<string, StoredBlenderModel>();
+
+function openModelDb(): Promise<IDBDatabase | null> {
+  if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+  return new Promise((resolve) => {
+    try {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+export function detectBlenderExt(fileName: string): BlenderModelExt | null {
+  const parts = fileName.toLowerCase().split('.');
+  if (parts.length < 2) return null;
+  const ext = parts[parts.length - 1] as BlenderModelExt;
+  return ALLOWED_EXTS.has(ext) ? ext : null;
+}
+
+export function sanitizeModelDisplayName(fileName: string): string {
+  const withoutExt = fileName.replace(/\.(glb|gltf|obj|stl)$/i, '');
+  const clean = withoutExt.replace(/[\u0000-\u001F\u007F<>]/g, '').trim();
+  return clean.slice(0, 60) || 'Blender Model';
+}
+
+export async function saveImportedModel(model: StoredBlenderModel): Promise<void> {
+  memoryCache.set(model.id, model);
+  const db = await openModelDb();
+  if (!db) return;
+  await new Promise<void>((resolve) => {
+    try {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(model);
+      tx.oncomplete = () => {
+        db.close();
+        resolve();
+      };
+      tx.onerror = () => {
+        db.close();
+        resolve();
+      };
+    } catch {
+      db.close();
+      resolve();
+    }
+  });
+}
+
+export async function loadImportedModel(id: string): Promise<StoredBlenderModel | null> {
+  const cached = memoryCache.get(id);
+  if (cached) return cached;
+  const db = await openModelDb();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).get(id);
+      req.onsuccess = () => {
+        const val = req.result as StoredBlenderModel | undefined;
+        db.close();
+        if (val && val.buffer) {
+          memoryCache.set(id, val);
+          resolve(val);
+        } else {
+          resolve(null);
+        }
+      };
+      req.onerror = () => {
+        db.close();
+        resolve(null);
+      };
+    } catch {
+      db.close();
+      resolve(null);
+    }
+  });
+}
+
+export async function deleteImportedModel(id: string): Promise<void> {
+  memoryCache.delete(id);
+  const db = await openModelDb();
+  if (!db) return;
+  await new Promise<void>((resolve) => {
+    try {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(id);
+      tx.oncomplete = () => {
+        db.close();
+        resolve();
+      };
+      tx.onerror = () => {
+        db.close();
+        resolve();
+      };
+    } catch {
+      db.close();
+      resolve();
+    }
+  });
+}
+
+function createSafeLoadingManager(): THREE.LoadingManager {
+  const manager = new THREE.LoadingManager();
+  // Block any external HTTP(S)/file URLs referenced inside .gltf files (only embedded data:/blob: allowed)
+  manager.setURLModifier((url) => {
+    if (!url || url.startsWith('data:') || url.startsWith('blob:')) {
+      return url;
+    }
+    return '';
+  });
+  return manager;
+}
+
+function normalizeAndMeasureGroup(rawRoot: THREE.Object3D): ParsedBlenderModelResult {
+  const wrapper = new THREE.Group();
+  wrapper.add(rawRoot);
+  wrapper.updateMatrixWorld(true);
+
+  let triangles = 0;
+  rawRoot.traverse((obj) => {
+    if (obj instanceof THREE.Mesh && obj.geometry) {
+      obj.userData.ownGeo = true;
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+      const geo = obj.geometry;
+      if (geo.index) {
+        triangles += Math.round(geo.index.count / 3);
+      } else if (geo.attributes.position) {
+        triangles += Math.round(geo.attributes.position.count / 3);
+      }
+      if (!geo.attributes.normal) {
+        geo.computeVertexNormals();
+      }
+    }
+  });
+
+  const box = new THREE.Box3().setFromObject(rawRoot);
+  if (!box.isEmpty()) {
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    box.getSize(size);
+    box.getCenter(center);
+
+    const maxDim = Math.max(size.x, size.y, size.z, 0.0001);
+    let normScale = 1.0;
+    if (maxDim > 12) {
+      normScale = 6 / maxDim;
+    } else if (maxDim < 0.15) {
+      normScale = 1.0 / maxDim;
+    }
+
+    rawRoot.position.sub(new THREE.Vector3(center.x, box.min.y, center.z));
+    rawRoot.scale.multiplyScalar(normScale);
+    if (normScale !== 1.0) {
+      rawRoot.position.multiplyScalar(normScale);
+    }
+    wrapper.updateMatrixWorld(true);
+  }
+
+  const finalBox = new THREE.Box3().setFromObject(wrapper);
+  const finalSize = new THREE.Vector3(1, 1, 1);
+  if (!finalBox.isEmpty()) {
+    finalBox.getSize(finalSize);
+  }
+
+  return {
+    group: wrapper,
+    triangles,
+    dims: {
+      w: Number(Math.max(0.01, finalSize.x).toFixed(2)),
+      h: Number(Math.max(0.01, finalSize.y).toFixed(2)),
+      d: Number(Math.max(0.01, finalSize.z).toFixed(2)),
+    },
+  };
+}
+
+export async function parseBlenderModelToGroup(
+  buffer: ArrayBuffer,
+  ext: BlenderModelExt,
+  defaultColor = '#cbd5e1'
+): Promise<ParsedBlenderModelResult> {
+  if (buffer.byteLength === 0) {
+    throw new Error('The selected 3D file is empty.');
+  }
+  if (buffer.byteLength > MAX_BLENDER_BYTES) {
+    throw new Error('3D file is larger than the 25 MB safety limit. Export a lighter mesh from Blender.');
+  }
+
+  const manager = createSafeLoadingManager();
+
+  if (ext === 'glb' || ext === 'gltf') {
+    const loader = new GLTFLoader(manager);
+    const gltf = await new Promise<{ scene: THREE.Group }>((resolve, reject) => {
+      try {
+        loader.parse(
+          buffer.slice(0),
+          '',
+          (parsed) => resolve(parsed),
+          (err) => reject(err instanceof Error ? err : new Error('Could not parse glTF/GLB file.'))
+        );
+      } catch (err) {
+        reject(err instanceof Error ? err : new Error('Could not parse glTF/GLB file.'));
+      }
+    });
+    return normalizeAndMeasureGroup(gltf.scene);
+  }
+
+  if (ext === 'obj') {
+    const text = new TextDecoder('utf-8', { fatal: false }).decode(buffer);
+    const loader = new OBJLoader(manager);
+    const objGroup = loader.parse(text);
+    const fallbackMat = new THREE.MeshStandardMaterial({
+      color: defaultColor,
+      roughness: 0.65,
+      metalness: 0.08,
+    });
+    objGroup.traverse((child) => {
+      if (child instanceof THREE.Mesh) {
+        child.material = fallbackMat.clone();
+      }
+    });
+    fallbackMat.dispose();
+    return normalizeAndMeasureGroup(objGroup);
+  }
+
+  if (ext === 'stl') {
+    const loader = new STLLoader(manager);
+    const geometry = loader.parse(buffer.slice(0));
+    // Blender STL is Z-up by default; rotate -90 deg around X so it stands upright in Y-up scene
+    geometry.rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshStandardMaterial({
+      color: defaultColor,
+      roughness: 0.62,
+      metalness: 0.12,
+    });
+    const mesh = new THREE.Mesh(geometry, mat);
+    return normalizeAndMeasureGroup(mesh);
+  }
+
+  throw new Error('Unsupported format. Export from Blender as .glb, .gltf, .obj, or .stl.');
+}
+
+export async function importBlenderFile(file: File): Promise<{
+  id: string;
+  name: string;
+  ext: BlenderModelExt;
+  triangles: number;
+  dims: { w: number; h: number; d: number };
+}> {
+  const ext = detectBlenderExt(file.name);
+  if (!ext) {
+    throw new Error('Unsupported file type. Use .glb, .gltf, .obj, or .stl exported from Blender.');
+  }
+  if (file.size > MAX_BLENDER_BYTES) {
+    throw new Error('File exceeds the 25 MB limit. Try decimating or exporting without large textures.');
+  }
+  const buffer = await file.arrayBuffer();
+  const name = sanitizeModelDisplayName(file.name);
+  // Validate by parsing before persisting
+  const parsed = await parseBlenderModelToGroup(buffer, ext);
+  const id = `bm-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+
+  // Clean up test parse GPU resources immediately
+  parsed.group.traverse((child) => {
+    if (child instanceof THREE.Mesh) {
+      child.geometry?.dispose();
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      mats.forEach((m) => m?.dispose());
+    }
+  });
+
+  await saveImportedModel({
+    id,
+    name,
+    ext,
+    buffer,
+    savedAt: Date.now(),
+  });
+
+  return {
+    id,
+    name,
+    ext,
+    triangles: parsed.triangles,
+    dims: parsed.dims,
+  };
+}

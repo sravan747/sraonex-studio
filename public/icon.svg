@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="108" fill="#0D0E12" />
+  <rect x="24" y="24" width="464" height="464" rx="90" stroke="#252834" stroke-width="4" />
+  <!-- Viewfinder frame brackets -->
+  <path d="M116 176V132C116 123.163 123.163 116 132 116H176" stroke="#F59E0B" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M396 176V132C396 123.163 388.837 116 380 116H336" stroke="#F59E0B" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M116 336V380C116 388.837 123.163 396 132 396H176" stroke="#F59E0B" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M396 336V380C396 388.837 388.837 396 380 396H336" stroke="#F59E0B" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Camera optical cone / mark -->
+  <circle cx="256" cy="256" r="76" stroke="#F1F5F9" stroke-width="14" />
+  <circle cx="256" cy="256" r="32" fill="#38BDF8" />
+  <circle cx="256" cy="256" r="12" fill="#0D0E12" />
+  <!-- Crosshair ticks -->
+  <line x1="256" y1="146" x2="256" y2="168" stroke="#94A3B8" stroke-width="10" stroke-linecap="round" />
+  <line x1="256" y1="344" x2="256" y2="366" stroke="#94A3B8" stroke-width="10" stroke-linecap="round" />
+  <line x1="146" y1="256" x2="168" y2="256" stroke="#94A3B8" stroke-width="10" stroke-linecap="round" />
+  <line x1="344" y1="256" x2="366" y2="256" stroke="#94A3B8" stroke-width="10" stroke-linecap="round" />
+</svg>
