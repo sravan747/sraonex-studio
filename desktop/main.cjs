@@ -6,7 +6,8 @@ const path = require('node:path');
 const { app, BrowserWindow, dialog, Menu, session, shell } = require('electron');
 
 const APP_ORIGIN_PREFIX = 'http://127.0.0.1';
-const DIST_DIR = path.resolve(__dirname, '..', 'dist');
+const PACKAGED_DIST_DIR = path.resolve(__dirname, 'dist');
+const DEV_DIST_DIR = path.resolve(__dirname, '..', 'dist');
 const FALLBACK_DIST_DIR = path.resolve(process.resourcesPath || __dirname, 'dist');
 const CONSENT_FILE_NAME = 'terms-consent-v1.json';
 
@@ -74,9 +75,10 @@ const MIME_TYPES = {
 };
 
 function resolveDistDir() {
-  if (fs.existsSync(path.join(DIST_DIR, 'index.html'))) return DIST_DIR;
-  if (fs.existsSync(path.join(FALLBACK_DIST_DIR, 'index.html'))) return FALLBACK_DIST_DIR;
-  return DIST_DIR;
+  for (const candidate of [PACKAGED_DIST_DIR, DEV_DIST_DIR, FALLBACK_DIST_DIR]) {
+    if (fs.existsSync(path.join(candidate, 'index.html'))) return candidate;
+  }
+  return PACKAGED_DIST_DIR;
 }
 
 function isSafeExternalUrl(rawUrl) {
@@ -202,7 +204,7 @@ function buildAppMenu(appUrl) {
         {
           label: 'Open Studio',
           accelerator: 'CmdOrCtrl+1',
-          click: () => mainWindow?.loadURL(`${appUrl}/`),
+          click: () => mainWindow?.loadURL(`${appUrl}/studio`),
         },
         {
           label: 'Desktop Releases & Checksums',
@@ -259,7 +261,9 @@ async function createWindow() {
     show: false,
     title: 'Sraonex Studio',
     backgroundColor: '#16171A',
-    icon: path.join(distDir, 'pwa-512x512.png'),
+    ...(fs.existsSync(path.join(distDir, 'pwa-512x512.png'))
+      ? { icon: path.join(distDir, 'pwa-512x512.png') }
+      : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -298,7 +302,7 @@ async function createWindow() {
   });
 
   buildAppMenu(appUrl);
-  await mainWindow.loadURL(appUrl);
+  await mainWindow.loadURL(`${appUrl}/studio`);
 }
 
 // Single-instance lock
