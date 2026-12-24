@@ -1,0 +1,237 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Platinum Light Neumorphism defaults */
+    --st-bg: #E6E9EF;
+    --st-surface: #ECEFF4;
+    --st-well: #DFE3EA;
+    --st-border: rgba(164, 173, 188, 0.35);
+    --st-text: #181A1F;
+    --st-muted: #5A6270;
+    --st-shadow-out: 4px 4px 10px rgba(175, 183, 196, 0.58), -4px -4px 10px rgba(255, 255, 255, 0.88);
+    --st-shadow-sm: 2px 2px 5px rgba(175, 183, 196, 0.52), -2px -2px 5px rgba(255, 255, 255, 0.85);
+    --st-shadow-in: inset 2px 2px 5px rgba(172, 180, 194, 0.58), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+    --st-modal-bg: #ECEFF4;
+    --st-blur: none;
+  }
+
+  html.dark {
+    /* Obsidian Dark Neumorphism defaults */
+    --st-bg: #16181D;
+    --st-surface: #1C1F25;
+    --st-well: #13151A;
+    --st-border: rgba(255, 255, 255, 0.055);
+    --st-text: #ECEEF2;
+    --st-muted: #8E96A4;
+    --st-shadow-out: 5px 5px 12px rgba(7, 8, 11, 0.72), -4px -4px 10px rgba(42, 47, 57, 0.36);
+    --st-shadow-sm: 2px 2px 5px rgba(7, 8, 11, 0.65), -2px -2px 5px rgba(42, 47, 57, 0.34);
+    --st-shadow-in: inset 2px 2px 6px rgba(7, 8, 11, 0.78), inset -2px -2px 5px rgba(42, 47, 57, 0.3);
+    --st-modal-bg: #1C1F25;
+    --st-blur: none;
+  }
+
+  /* Glassmorphism Light */
+  html[data-ui-mood="glassmorphism"] {
+    --st-bg: #E2E7F0;
+    --st-surface: rgba(248, 250, 253, 0.72);
+    --st-well: rgba(255, 255, 255, 0.52);
+    --st-border: rgba(255, 255, 255, 0.68);
+    --st-shadow-out: 0 10px 28px rgba(31, 41, 55, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    --st-shadow-sm: 0 2px 8px rgba(31, 41, 55, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    --st-shadow-in: inset 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 0 rgba(255, 255, 255, 0.6);
+    --st-modal-bg: rgba(246, 248, 252, 0.84);
+    --st-blur: blur(14px) saturate(135%);
+  }
+
+  /* Glassmorphism Dark */
+  html.dark[data-ui-mood="glassmorphism"] {
+    --st-bg: #12141A;
+    --st-surface: rgba(28, 32, 40, 0.68);
+    --st-well: rgba(16, 18, 24, 0.54);
+    --st-border: rgba(255, 255, 255, 0.11);
+    --st-shadow-out: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    --st-shadow-sm: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --st-shadow-in: inset 0 2px 5px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.05);
+    --st-modal-bg: rgba(24, 27, 34, 0.84);
+    --st-blur: blur(16px) saturate(140%);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--st-bg);
+    color: var(--st-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Studio Surface System: automatically morphs between Neumorphism (default) and Glassmorphism */
+.st-panel {
+  background: var(--st-surface);
+  border-color: var(--st-border);
+  box-shadow: var(--st-shadow-out);
+  backdrop-filter: var(--st-blur);
+  -webkit-backdrop-filter: var(--st-blur);
+}
+
+.st-modal {
+  background: var(--st-modal-bg);
+  border-color: var(--st-border);
+  box-shadow: var(--st-shadow-out);
+  backdrop-filter: var(--st-blur);
+  -webkit-backdrop-filter: var(--st-blur);
+}
+
+.st-tile {
+  background: var(--st-surface);
+  border: 1px solid var(--st-border);
+  box-shadow: var(--st-shadow-sm);
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+
+.st-tile:hover {
+  border-color: rgba(224, 122, 46, 0.55);
+}
+
+.st-tile:active {
+  box-shadow: var(--st-shadow-in);
+  transform: translateY(0.5px);
+}
+
+.st-well {
+  background: var(--st-well);
+  border: 1px solid var(--st-border);
+  box-shadow: var(--st-shadow-in);
+}
+
+.st-pill-active {
+  background: linear-gradient(145deg, #E8863C, #C85A17);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 3px 10px rgba(200, 90, 23, 0.35);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 128, 140, 0.32);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 128, 140, 0.55);
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #1b1e24 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}
+
+/* Editorial Download Portal Motion — compositor-only transform & opacity */
+@keyframes portalSettle {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes portalCrossfade {
+  from {
+    opacity: 0;
+    transform: scale(1.018);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.portal-enter {
+  animation: portalSettle 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.portal-crossfade {
+  animation: portalCrossfade 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.portal-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 560ms cubic-bezier(0.16, 1, 0.3, 1), transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.portal-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.portal-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 240ms ease;
+}
+
+.portal-accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.portal-accordion-inner {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-enter,
+  .portal-crossfade {
+    animation: none !important;
+  }
+  .portal-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .portal-accordion-panel {
+    transition: none !important;
+  }
+}
+

@@ -1,0 +1,41 @@
+SRAONEX STUDIO — TERMS, CONDITIONS & PERMISSIONS NOTICE
+Version 1.0.0 · Copyright (c) 2026 Sravan Kumar (https://sravannkumar.vercel.app/)
+
+By installing, launching, or using Sraonex Studio ("the Software"), you agree
+to the following terms and permission disclosures:
+
+1. LICENSE & PERMITTED USE
+   You are granted a free, non-exclusive license to install and use Sraonex
+   Studio on Windows, macOS, and Linux for personal, educational, and
+   commercial film pre-visualization projects.
+
+2. PRIVACY & LOCAL STORAGE
+   - Scenes, floor plans, imported Blender models (.glb/.gltf/.obj/.stl), and
+     camera settings are stored locally inside your own computer's profile.
+   - Sraonex Studio does NOT include hidden telemetry, advertising trackers,
+     analytics beacons, or embedded API keys.
+
+3. OPTIONAL PERMISSIONS EXPLAINED
+   - Local Storage (IndexedDB): Required only to save your projects and
+     imported 3D assets offline.
+   - Camera & Microphone (Optional): Requested ONLY when you choose to join a
+     Live Studio Room with voice or video enabled. You can decline anytime and
+     keep using the entire studio offline.
+   - Network Access (Optional): Used only when you connect to a Live Studio
+     Room or send a prompt using your own personal Gemini BYOK API key.
+   - No Administrator Access Required: The standard Windows installer runs
+     per-user and does not modify system drivers, registry security policies,
+     or unrelated user folders.
+
+4. SECURITY & VERIFICATION
+   Always verify downloaded installers against SHA256SUMS.txt published with
+   each official release. Do not run modified executables from untrusted
+   third-party mirrors.
+
+5. WARRANTY DISCLAIMER
+   The Software is provided "AS IS", without warranty of any kind, express or
+   implied. Always keep backup copies of critical project JSON files.
+
+6. SUPPORT & UPDATES
+   Official web studio, desktop releases, and creator links:
+   https://sravannkumar.vercel.app/
