@@ -29,8 +29,7 @@ win:
       arch:
         - x64
   icon: ../public/pwa-512x512.png
-  publisherName: Sravan Kumar
-
+  
 nsis:
   oneClick: false
   perMachine: false
