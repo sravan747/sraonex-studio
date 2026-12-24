@@ -29,7 +29,7 @@ win:
       arch:
         - x64
   icon: ../public/pwa-512x512.png
-  
+
 nsis:
   oneClick: false
   perMachine: false
@@ -53,8 +53,9 @@ mac:
         - arm64
         - x64
   icon: ../public/pwa-512x512.png
-  hardenedRuntime: true
+  hardenedRuntime: false
   gatekeeperAssess: false
+  identity: null
   entitlements: entitlements.mac.plist
   entitlementsInherit: entitlements.mac.plist
 
