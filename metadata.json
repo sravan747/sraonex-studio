@@ -1,0 +1,6 @@
+{
+  "name": "CineMark Previs",
+  "description": "Offline-ready 3D cinema pre-visualization, floor plan blocking, live camera viewfinder, lighting, and storyboard planner.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

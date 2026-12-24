@@ -1,0 +1,25 @@
+{
+  "name": "sraonex-studio-desktop",
+  "version": "1.0.2",
+  "description": "Sraonex Studio Desktop — Offline-first 3D cinema pre-visualization & Blender-style blocking software",
+  "author": "Sravan Kumar <https://sravannkumar.vercel.app/>",
+  "homepage": "https://github.com/sravan747/sraonex-studio",
+  "license": "MIT",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:web": "npm --prefix .. run build",
+    "dist:win": "npm run build:web && electron-builder --win --config electron-builder.yml",
+    "dist:mac": "npm run build:web && electron-builder --mac --config electron-builder.yml",
+    "dist:linux": "npm run build:web && electron-builder --linux --config electron-builder.yml",
+    "dist:all": "npm run build:web && electron-builder -mwl --config electron-builder.yml"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  }
+}
