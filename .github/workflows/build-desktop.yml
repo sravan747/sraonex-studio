@@ -23,7 +23,7 @@ jobs:
         include:
           - os: windows-latest
             os-label: Windows
-            build-cmd: npx electron-builder --win nsis --config electron-builder.yml --publish never
+            build-cmd: npx electron-builder --win nsis zip --config electron-builder.yml --publish never
           - os: macos-latest
             os-label: macOS
             build-cmd: npx electron-builder --mac dmg --config electron-builder.yml --publish never
@@ -44,19 +44,19 @@ jobs:
 
       - name: Install web dependencies & build dist/
         run: |
-          npm install --no-audit --no-fund
+          npm install --legacy-peer-deps --no-audit --no-fund
           npm run build
 
       - name: Install desktop builder dependencies
         working-directory: desktop
-        run: npm install --no-audit --no-fund
+        run: npm install --legacy-peer-deps --no-audit --no-fund
 
       - name: Build native installers
         working-directory: desktop
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-          CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.CSC_LINK != '' }}
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.CSC_LINK != '' && 'true' || 'false' }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -68,6 +68,7 @@ jobs:
           name: sraonex-${{ matrix.os-label }}
           path: |
             desktop/release/*.exe
+            desktop/release/*.zip
             desktop/release/*.dmg
             desktop/release/*.AppImage
             desktop/release/*.deb
