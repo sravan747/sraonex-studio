@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Sraonex Studio Desktop — Offline-first 3D cinema pre-visualization & Blender-style blocking software",
   "author": "Sravan Kumar <https://sravannkumar.vercel.app/>",
+  "homepage": "https://github.com/sravan747/sraonex-studio",
   "license": "MIT",
   "main": "main.cjs",
   "private": true,
